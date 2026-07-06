@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:* https://github.com; object-src 'none';">
+  <title>bazq - Base Color Enhancer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <!-- App Container -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <img class="logo-wand-icon" src="./cobra_magic_icon.png" style="width: 22px; height: 22px; margin-right: 8px; object-fit: contain;">
+        <span class="brand-prefix">bazq</span>
+        <span class="brand-suffix">basecolor-enhancer</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="workspace">
+      
+      <!-- Left Panel: Import & Export -->
+      <aside class="panel left-panel">
+        <div class="panel-section">
+          <h2>Texture Import</h2>
+          
+          <!-- Base Color Slot -->
+          <div class="import-slot" id="basecolor-slot">
+            <div class="slot-header">
+              <span class="slot-title">Base Color</span>
+              <button class="clear-btn hidden" id="clear-base-btn" title="Clear">×</button>
+            </div>
+            <div class="drop-zone" id="base-dropzone">
+              <div class="drop-zone-content">
+                <svg class="upload-icon" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                <p class="drop-text">Drag & Drop Base Color or Click</p>
+                <span class="file-info-label">PNG, JPG, DDS</span>
+              </div>
+              <img id="base-preview" class="texture-thumbnail hidden" />
+            </div>
+            <button class="btn btn-secondary select-file-btn" data-slot="base">Choose File</button>
+          </div>
+
+          <!-- Normal Map Slot -->
+          <div class="import-slot" id="normalmap-slot">
+            <div class="slot-header">
+              <span class="slot-title">Normal Map</span>
+              <button class="clear-btn hidden" id="clear-normal-btn" title="Clear">×</button>
+            </div>
+            <div class="drop-zone" id="normal-dropzone">
+              <div class="drop-zone-content">
+                <svg class="upload-icon" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                <p class="drop-text">Drag & Drop Normal Map or Click</p>
+                <span class="file-info-label">PNG, JPG, DDS</span>
+              </div>
+              <img id="normal-preview" class="texture-thumbnail hidden" />
+            </div>
+            <button class="btn btn-secondary select-file-btn" data-slot="normal">Choose File</button>
+          </div>
+        </div>
+
+        <!-- Export settings -->
+        <div class="panel-section export-section">
+          <h2>Export Texture</h2>
+          
+          <div class="control-group">
+            <label for="export-format">Format</label>
+            <select id="export-format" class="styled-select">
+              <option value="png">PNG</option>
+              <option value="dds">DDS</option>
+            </select>
+          </div>
+
+          <div class="control-group dds-option hidden" id="dds-compression-group">
+            <label for="dds-compression">DDS Compression</label>
+            <select id="dds-compression" class="styled-select">
+              <option value="BC7_UNORM" selected>BC7 - High Quality</option>
+              <option value="BC1_UNORM">BC1 - DXT1 - Low Size</option>
+              <option value="BC3_UNORM">BC3 - DXT5 - Standard</option>
+              <option value="BC5_UNORM">BC5 - Block Compression 5</option>
+              <option value="R8G8B8A8_UNORM">Uncompressed RGBA</option>
+            </select>
+          </div>
+
+          <div class="control-group dds-option hidden" id="dds-quality-group">
+            <label for="export-quality">Compression Quality</label>
+            <select id="export-quality" class="styled-select">
+              <option value="normal" selected>Normal</option>
+              <option value="fast">Fast</option>
+              <option value="best">Best - Slowest</option>
+            </select>
+          </div>
+
+          <div class="control-group dds-option hidden" id="dds-resolution-group">
+            <label for="export-resolution">Resolution Scale</label>
+            <select id="export-resolution" class="styled-select">
+              <option value="100" selected>100% - Original</option>
+              <option value="50">50% - Half Size</option>
+              <option value="25">25% - Quarter Size</option>
+              <option value="2048">Clamp to 2048 Max</option>
+              <option value="1024">Clamp to 1024 Max</option>
+            </select>
+          </div>
+
+          <div class="control-group checkbox-group dds-option hidden" id="dds-mipmaps-group">
+            <label class="checkbox-container">
+              Generate Mipmaps
+              <input type="checkbox" id="dds-mipmaps" checked>
+              <span class="checkmark"></span>
+            </label>
+          </div>
+
+          <button id="export-btn" class="btn btn-primary btn-large" disabled>Export</button>
+        </div>
+      </aside>
+
+      <!-- Center Viewport -->
+      <section class="viewport-area">
+        <div class="viewport-controls">
+          <button id="zoom-fit-btn" class="viewport-btn" title="Zoom Fit">
+            <svg viewBox="0 0 24 24"><path d="M15 3h6v6h-2V6.41L12.41 13 11 11.59 17.59 5H15V3zM9 21H3v-6h2v2.59L11.59 11 13 12.41 6.41 19H9v2z"/></svg>
+          </button>
+          <button id="zoom-100-btn" class="viewport-btn" title="100% Size">1:1</button>
+          <span id="zoom-value" class="zoom-display">100%</span>
+        </div>
+        
+        <div class="canvas-container" id="canvas-container">
+          <div class="viewport-placeholder" id="viewport-placeholder">
+            <svg class="canvas-placeholder-icon" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            <p>Load textures to preview</p>
+          </div>
+          <canvas id="gl-canvas" class="hidden"></canvas>
+          <div class="split-slider-container hidden" id="split-slider-container">
+            <div class="split-line" id="split-line">
+              <div class="split-handle">
+                <svg viewBox="0 0 24 24"><path d="M10 6L5 12l5 6V6zm4 12l5-6-5-6v12z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Adjustments & Layers -->
+      <aside class="panel right-panel">
+        
+        <!-- Live Histogram -->
+        <div class="panel-section histogram-section">
+          <h2>Histogram</h2>
+          <div class="histogram-container">
+            <canvas id="histogram-canvas"></canvas>
+            <div class="histogram-channels">
+              <span class="histogram-channel-indicator r">R</span>
+              <span class="histogram-channel-indicator g">G</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Levels Adjustments -->
+        <div class="panel-section levels-section">
+          <div class="section-header">
+            <h2>Levels</h2>
+            <button id="reset-levels-btn" class="text-btn">Reset</button>
+          </div>
+
+          <!-- Channel Selection Tabs -->
+          <div class="levels-tabs">
+            <button class="tab-btn active" id="tab-linked">
+              <svg class="tab-icon" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+              Linked
+            </button>
+            <button class="tab-btn" id="tab-red">R Channel</button>
+            <button class="tab-btn" id="tab-green">G Channel</button>
+          </div>
+
+          <!-- Sliders Grid -->
+          <div class="levels-sliders">
+            
+            <!-- Input levels title -->
+            <div class="slider-type-title">Input Levels</div>
+
+            <!-- Input Min -->
+            <div class="slider-item">
+              <div class="slider-row">
+                <span class="slider-label">Black Point</span>
+                <input type="number" id="input-min-val" class="slider-num" min="0" max="253" value="0">
+              </div>
+              <div class="slider-track-wrapper">
+                <input type="range" id="input-min-slider" class="range-slider accent-black" min="0" max="253" value="0">
+                <div class="ghost-sliders">
+                  <input type="range" id="input-min-slider-r" class="range-slider ghost-slider red" min="0" max="253" value="0" title="Red Channel Individual" disabled>
+                  <input type="range" id="input-min-slider-g" class="range-slider ghost-slider green" min="0" max="253" value="0" title="Green Channel Individual" disabled>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input Gamma -->
+            <div class="slider-item">
+              <div class="slider-row">
+                <span class="slider-label">Gamma</span>
+                <input type="number" id="input-gamma-val" class="slider-num" min="0.01" max="9.99" step="0.01" value="1.00">
+              </div>
+              <div class="slider-track-wrapper">
+                <input type="range" id="input-gamma-slider" class="range-slider accent-gamma" min="1" max="999" value="100">
+                <div class="ghost-sliders">
+                  <input type="range" id="input-gamma-slider-r" class="range-slider ghost-slider red" min="1" max="999" value="100" title="Red Channel Individual" disabled>
+                  <input type="range" id="input-gamma-slider-g" class="range-slider ghost-slider green" min="1" max="999" value="100" title="Green Channel Individual" disabled>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input Max -->
+            <div class="slider-item">
+              <div class="slider-row">
+                <span class="slider-label">White Point</span>
+                <input type="number" id="input-max-val" class="slider-num" min="2" max="255" value="255">
+              </div>
+              <div class="slider-track-wrapper">
+                <input type="range" id="input-max-slider" class="range-slider accent-white" min="2" max="255" value="255">
+                <div class="ghost-sliders">
+                  <input type="range" id="input-max-slider-r" class="range-slider ghost-slider red" min="2" max="255" value="255" title="Red Channel Individual" disabled>
+                  <input type="range" id="input-max-slider-g" class="range-slider ghost-slider green" min="2" max="255" value="255" title="Green Channel Individual" disabled>
+                </div>
+              </div>
+            </div>
+
+            <!-- Output levels title -->
+            <div class="slider-type-title">Output Levels</div>
+
+            <!-- Output Min -->
+            <div class="slider-item">
+              <div class="slider-row">
+                <span class="slider-label">Black Point</span>
+                <input type="number" id="output-min-val" class="slider-num" min="0" max="254" value="0">
+              </div>
+              <div class="slider-track-wrapper">
+                <input type="range" id="output-min-slider" class="range-slider accent-black" min="0" max="254" value="0">
+                <div class="ghost-sliders">
+                  <input type="range" id="output-min-slider-r" class="range-slider ghost-slider red" min="0" max="254" value="0" title="Red Channel Individual" disabled>
+                  <input type="range" id="output-min-slider-g" class="range-slider ghost-slider green" min="0" max="254" value="0" title="Green Channel Individual" disabled>
+                </div>
+              </div>
+            </div>
+
+            <!-- Output Max -->
+            <div class="slider-item">
+              <div class="slider-row">
+                <span class="slider-label">White Point</span>
+                <input type="number" id="output-max-val" class="slider-num" min="1" max="255" value="255">
+              </div>
+              <div class="slider-track-wrapper">
+                <input type="range" id="output-max-slider" class="range-slider accent-white" min="1" max="255" value="255">
+                <div class="ghost-sliders">
+                  <input type="range" id="output-max-slider-r" class="range-slider ghost-slider red" min="1" max="255" value="255" title="Red Channel Individual" disabled>
+                  <input type="range" id="output-max-slider-g" class="range-slider ghost-slider green" min="1" max="255" value="255" title="Green Channel Individual" disabled>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Photoshop-like Layers list -->
+        <div class="panel-section layers-section">
+          <h2>Layers</h2>
+          
+          <div class="layers-header-controls">
+            <div class="fill-control-row">
+              <span class="fill-label">Fill:</span>
+              <input type="range" id="layer-fill-slider" min="0" max="100" value="100" class="fill-slider">
+              <span id="layer-fill-value" class="fill-value">100%</span>
+            </div>
+          </div>
+
+          <div class="layers-tree">
+            <!-- Dynamic Placeholder -->
+            <div id="layers-placeholder" class="layers-placeholder">No active layers. Load textures to begin.</div>
+            
+            <!-- Red Channel Layer -->
+            <div class="layer-item child hidden" id="layer-levels-r">
+              <button class="visibility-btn active" id="toggle-levels-r-btn" title="Layer Visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </button>
+              <div class="layer-thumbnail levels-thumb">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z"/></svg>
+              </div>
+              <span class="layer-name">Normal Map - Red Channel</span>
+            </div>
+
+            <!-- Green Channel Layer -->
+            <div class="layer-item child hidden" id="layer-levels-g">
+              <button class="visibility-btn active" id="toggle-levels-g-btn" title="Layer Visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </button>
+              <div class="layer-thumbnail levels-thumb">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z"/></svg>
+              </div>
+              <span class="layer-name">Normal Map - Green Channel</span>
+            </div>
+
+            <!-- Base Color Layer -->
+            <div class="layer-item child hidden" id="layer-base-color">
+              <button class="visibility-btn active" id="toggle-base-btn" title="Layer Visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </button>
+              <div class="layer-thumbnail image-thumb" id="base-layer-thumb">
+                <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+              </div>
+              <span class="layer-name">Base Color</span>
+            </div>
+          </div>
+          </div>
+        </div>
+
+      </aside>
+
+    </main>
+
+  </div>
+  <script type="module" src="/src/renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "bazq-basecolorenhancer",
+  "version": "1.0.0",
+  "description": "Base Color & Normal Map Blender with Levels Adjustment and DDS Support",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "concurrently -k -s first \"npm run dev:vite\" \"npm run dev:electron\"",
+    "dev:vite": "vite --host 127.0.0.1",
+    "dev:electron": "wait-on http://127.0.0.1:5173 && electron .",
+    "build": "vite build",
+    "build:exe": "npm run build && electron-builder --win",
+    "start": "electron ."
+  },
+  "build": {
+    "appId": "com.bazq.basecolorenhancer",
+    "productName": "bazq - Base Color Enhancer",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "dist/**/*",
+      "main.js",
+      "preload.js",
+      "cobra_magic_icon.png",
+      "bin/**/*"
+    ],
+    "win": {
+      "icon": "cobra_magic_icon.png",
+      "target": [
+        "portable"
+      ]
+    }
+  },
+  "keywords": [
+    "bazq",
+    "fivem",
+    "textures",
+    "dds",
+    "basecolor",
+    "normalmap"
+  ],
+  "author": "bazq",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "vite": "^5.3.1",
+    "wait-on": "^7.2.0"
+  }
+}
